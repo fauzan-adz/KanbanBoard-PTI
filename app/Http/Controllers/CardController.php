@@ -2,6 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\CardAction;
+use App\Enums\CardStatus;
+use App\Http\Requests\ApproveCardRequest;
+use App\Http\Requests\MoveCardRequest;
+use App\Http\Requests\RequestCardRequest;
+use App\Http\Requests\StoreCardRequest;
 use App\Models\BoardList;
 use App\Models\Card;
 use App\Models\CardActivity;
@@ -10,30 +16,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class CardController extends Controller
 {
     /**
      * Create an approved card directly onto a board list (admin & moderator).
      */
-    public function store(Request $request, Group $group): RedirectResponse
+    public function store(StoreCardRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('createCard', $group);
-
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'board_list_id' => [
-                'required',
-                Rule::exists('board_lists', 'id')->where('group_id', $group->id),
-            ],
-            'category_id' => [
-                'nullable',
-                Rule::exists('categories', 'id')->where('group_id', $group->id),
-            ],
-            'due_date' => ['nullable', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $user = $request->user();
         $boardList = BoardList::findOrFail($validated['board_list_id']);
@@ -47,7 +38,7 @@ class CardController extends Controller
                 'approved_by' => $user->id,
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
-                'status' => Card::STATUS_APPROVED,
+                'status' => CardStatus::Approved,
                 'position' => $this->nextCardPosition($boardList->id),
                 'due_date' => $validated['due_date'] ?? null,
                 'approved_at' => now(),
@@ -56,7 +47,7 @@ class CardController extends Controller
             $card->activities()->create([
                 'user_id' => $user->id,
                 'to_list_id' => $boardList->id,
-                'action' => CardActivity::ACTION_CREATED,
+                'action' => CardAction::Created,
                 'description' => "Created in {$boardList->name}",
             ]);
         });
@@ -67,19 +58,9 @@ class CardController extends Controller
     /**
      * Submit a pending Request Card (generic_user / any group member).
      */
-    public function requestCard(Request $request, Group $group): RedirectResponse
+    public function requestCard(RequestCardRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('requestCard', $group);
-
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string'],
-            'category_id' => [
-                'nullable',
-                Rule::exists('categories', 'id')->where('group_id', $group->id),
-            ],
-            'due_date' => ['nullable', 'date'],
-        ]);
+        $validated = $request->validated();
 
         $user = $request->user();
 
@@ -91,14 +72,14 @@ class CardController extends Controller
                 'created_by' => $user->id,
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
-                'status' => Card::STATUS_PENDING,
+                'status' => CardStatus::Pending,
                 'position' => 0,
                 'due_date' => $validated['due_date'] ?? null,
             ]);
 
             $card->activities()->create([
                 'user_id' => $user->id,
-                'action' => CardActivity::ACTION_REQUESTED,
+                'action' => CardAction::Requested,
                 'description' => 'Requested new card',
             ]);
         });
@@ -109,21 +90,13 @@ class CardController extends Controller
     /**
      * Approve a pending Request Card and place it into a board list.
      */
-    public function approve(Request $request, Group $group, Card $card): RedirectResponse
+    public function approve(ApproveCardRequest $request, Group $group, Card $card): RedirectResponse
     {
-        $this->authorize('approveCard', $group);
-        abort_unless($card->group_id === $group->id, 404);
-
         if (! $card->isPending()) {
             return back()->with('error', 'Card ini sudah diproses sebelumnya.');
         }
 
-        $validated = $request->validate([
-            'board_list_id' => [
-                'required',
-                Rule::exists('board_lists', 'id')->where('group_id', $group->id),
-            ],
-        ]);
+        $validated = $request->validated();
 
         $user = $request->user();
         $boardList = BoardList::findOrFail($validated['board_list_id']);
@@ -131,7 +104,7 @@ class CardController extends Controller
         DB::transaction(function () use ($card, $user, $boardList): void {
             $card->update([
                 'board_list_id' => $boardList->id,
-                'status' => Card::STATUS_APPROVED,
+                'status' => CardStatus::Approved,
                 'approved_by' => $user->id,
                 'approved_at' => now(),
                 'position' => $this->nextCardPosition($boardList->id),
@@ -140,7 +113,7 @@ class CardController extends Controller
             $card->activities()->create([
                 'user_id' => $user->id,
                 'to_list_id' => $boardList->id,
-                'action' => CardActivity::ACTION_APPROVED,
+                'action' => CardAction::Approved,
                 'description' => "Approved & placed in {$boardList->name}",
             ]);
         });
@@ -154,7 +127,6 @@ class CardController extends Controller
     public function reject(Request $request, Group $group, Card $card): RedirectResponse
     {
         $this->authorize('approveCard', $group);
-        abort_unless($card->group_id === $group->id, 404);
 
         if (! $card->isPending()) {
             return back()->with('error', 'Card ini sudah diproses sebelumnya.');
@@ -164,14 +136,14 @@ class CardController extends Controller
 
         DB::transaction(function () use ($card, $user): void {
             $card->update([
-                'status' => Card::STATUS_REJECTED,
+                'status' => CardStatus::Rejected,
                 'approved_by' => $user->id,
                 'approved_at' => now(),
             ]);
 
             $card->activities()->create([
                 'user_id' => $user->id,
-                'action' => CardActivity::ACTION_REJECTED,
+                'action' => CardAction::Rejected,
                 'description' => 'Rejected card request',
             ]);
         });
@@ -185,7 +157,6 @@ class CardController extends Controller
     public function show(Group $group, Card $card): JsonResponse
     {
         $this->authorize('view', $group);
-        abort_unless($card->group_id === $group->id, 404);
 
         $card->load([
             'category:id,name,color',
@@ -201,7 +172,7 @@ class CardController extends Controller
             'id' => $card->id,
             'title' => $card->title,
             'description' => $card->description,
-            'status' => $card->status,
+            'status' => $card->status->value,
             'due_date' => $card->due_date?->format('d M Y'),
             'board_list' => $card->boardList?->name,
             'category' => $card->category ? [
@@ -218,7 +189,7 @@ class CardController extends Controller
             ] : null,
             'activities' => $card->activities->map(fn (CardActivity $activity) => [
                 'id' => $activity->id,
-                'action' => $activity->action,
+                'action' => $activity->action->value,
                 'description' => $activity->description,
                 'summary' => $activity->formattedSummary(),
                 'username' => $activity->user?->username ?? 'system',
@@ -232,30 +203,15 @@ class CardController extends Controller
     /**
      * AJAX endpoint for SortableJS drag-and-drop card reordering & list movement.
      */
-    public function move(Request $request, Group $group, Card $card): JsonResponse
+    public function move(MoveCardRequest $request, Group $group, Card $card): JsonResponse
     {
-        $this->authorize('moveCard', $group);
-        abort_unless($card->group_id === $group->id, 404);
-
         if (! $card->isApproved()) {
             return response()->json([
                 'message' => 'Hanya card berstatus approved yang dapat dipindahkan di papan Kanban.',
             ], 422);
         }
 
-        $validated = $request->validate([
-            'board_list_id' => [
-                'required',
-                Rule::exists('board_lists', 'id')->where('group_id', $group->id),
-            ],
-            'ordered_card_ids' => ['required', 'array', 'min:1'],
-            'ordered_card_ids.*' => [
-                'integer',
-                Rule::exists('cards', 'id')
-                    ->where('group_id', $group->id)
-                    ->where('status', Card::STATUS_APPROVED),
-            ],
-        ]);
+        $validated = $request->validated();
 
         $targetList = BoardList::findOrFail($validated['board_list_id']);
         $orderedCardIds = array_values(array_unique(array_map('intval', $validated['ordered_card_ids'])));
@@ -293,7 +249,7 @@ class CardController extends Controller
                 'user_id' => $user->id,
                 'from_list_id' => $fromListId,
                 'to_list_id' => $targetList->id,
-                'action' => CardActivity::ACTION_MOVED,
+                'action' => CardAction::Moved,
                 'description' => "Moved to {$targetList->name}",
             ]);
 
@@ -315,7 +271,6 @@ class CardController extends Controller
     public function destroy(Group $group, Card $card): RedirectResponse
     {
         $this->authorize('deleteCard', $group);
-        abort_unless($card->group_id === $group->id, 404);
 
         $card->delete();
 
@@ -325,7 +280,7 @@ class CardController extends Controller
     private function nextCardPosition(int $boardListId): int
     {
         $max = Card::where('board_list_id', $boardListId)
-            ->where('status', Card::STATUS_APPROVED)
+            ->where('status', CardStatus::Approved->value)
             ->max('position');
 
         return ($max ?? -1) + 1;

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Grup - Kanban Operasional')
+@section('title', 'Dashboard Grup - ' . config('app.name'))
 
 @section('content')
 <div class="container-fluid px-4">
@@ -35,16 +35,10 @@
         <div class="row g-4">
             @foreach ($groups as $group)
                 @php
-                    $role = auth()->user()->isSuperAdmin()
-                        ? 'superadmin'
-                        : auth()->user()->groupRole($group);
-
-                    $roleBadgeClass = match ($role) {
-                        'superadmin' => 'bg-danger',
-                        'admin' => 'bg-primary',
-                        'moderator' => 'bg-info text-dark',
-                        default => 'bg-secondary',
-                    };
+                    $isSuperAdmin = auth()->user()->isSuperAdmin();
+                    $groupRole = $isSuperAdmin ? null : auth()->user()->groupRole($group);
+                    $roleLabel = $isSuperAdmin ? 'superadmin' : ($groupRole?->label() ?? 'member');
+                    $roleBadgeClass = $isSuperAdmin ? 'bg-danger' : ($groupRole?->badgeClass() ?? 'bg-secondary');
                 @endphp
 
                 <div class="col-12 col-md-6 col-xl-4">
@@ -52,7 +46,7 @@
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
                                 <h5 class="card-title fw-bold mb-0">{{ $group->name }}</h5>
-                                <span class="badge {{ $roleBadgeClass }} text-uppercase">{{ $role ?? 'member' }}</span>
+                                <span class="badge {{ $roleBadgeClass }} text-uppercase">{{ $roleLabel }}</span>
                             </div>
 
                             <p class="card-text text-muted small flex-grow-1">

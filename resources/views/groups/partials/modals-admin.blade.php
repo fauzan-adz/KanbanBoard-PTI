@@ -119,9 +119,9 @@
                     <div class="col-sm-4">
                         <label for="inviteRole" class="form-label fw-semibold small">Role di Grup</label>
                         <select class="form-select form-select-sm" id="inviteRole" name="role" required>
-                            <option value="{{ \App\Models\Group::ROLE_GENERIC_USER }}">Generic User</option>
-                            <option value="{{ \App\Models\Group::ROLE_MODERATOR }}">Moderator</option>
-                            <option value="{{ \App\Models\Group::ROLE_ADMIN }}">Admin</option>
+                            <option value="{{ \App\Enums\GroupRole::GenericUser->value }}">{{ \App\Enums\GroupRole::GenericUser->label() }}</option>
+                            <option value="{{ \App\Enums\GroupRole::Moderator->value }}">{{ \App\Enums\GroupRole::Moderator->label() }}</option>
+                            <option value="{{ \App\Enums\GroupRole::Admin->value }}">{{ \App\Enums\GroupRole::Admin->label() }}</option>
                         </select>
                     </div>
                     <div class="col-sm-3">
@@ -151,9 +151,9 @@
                                             @csrf
                                             @method('PATCH')
                                             <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
-                                                @foreach (\App\Models\Group::ROLES as $roleOption)
-                                                    <option value="{{ $roleOption }}" {{ $member->pivot->role === $roleOption ? 'selected' : '' }}>
-                                                        {{ $roleOption }}
+                                                @foreach (\App\Enums\GroupRole::cases() as $roleOption)
+                                                    <option value="{{ $roleOption->value }}" {{ $member->pivot->role === $roleOption ? 'selected' : '' }}>
+                                                        {{ $roleOption->label() }}
                                                     </option>
                                                 @endforeach
                                             </select>

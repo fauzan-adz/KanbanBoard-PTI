@@ -2,30 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCategoryRequest;
+use App\Http\Requests\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Models\Group;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
     /**
      * Store a new category within the group.
      */
-    public function store(Request $request, Group $group): RedirectResponse
+    public function store(StoreCategoryRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('manageCategories', $group);
-
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('categories', 'name')->where('group_id', $group->id),
-            ],
-            'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
+        $validated = $request->validated();
 
         $group->categories()->create($validated);
 
@@ -35,24 +25,9 @@ class CategoryController extends Controller
     /**
      * Update an existing category belonging to the group.
      */
-    public function update(Request $request, Group $group, Category $category): RedirectResponse
+    public function update(UpdateCategoryRequest $request, Group $group, Category $category): RedirectResponse
     {
-        $this->authorize('manageCategories', $group);
-        abort_unless($category->group_id === $group->id, 404);
-
-        $validated = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:100',
-                Rule::unique('categories', 'name')
-                    ->where('group_id', $group->id)
-                    ->ignore($category->id),
-            ],
-            'color' => ['required', 'string', 'regex:/^#[0-9A-Fa-f]{6}$/'],
-        ]);
-
-        $category->update($validated);
+        $category->update($request->validated());
 
         return back()->with('success', "Kategori \"{$category->name}\" berhasil diperbarui.");
     }
@@ -63,7 +38,6 @@ class CategoryController extends Controller
     public function destroy(Group $group, Category $category): RedirectResponse
     {
         $this->authorize('manageCategories', $group);
-        abort_unless($category->group_id === $group->id, 404);
 
         $name = $category->name;
         $category->delete();

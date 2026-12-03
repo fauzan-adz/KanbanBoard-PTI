@@ -2,67 +2,58 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\GroupRole;
+use App\Http\Requests\StoreGroupMemberRequest;
+use App\Http\Requests\UpdateGroupMemberRequest;
 use App\Models\Group;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class GroupMemberController extends Controller
 {
     /**
      * Invite an existing user to the group by username.
      */
-    public function store(Request $request, Group $group): RedirectResponse
+    public function store(StoreGroupMemberRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('manageMembers', $group);
-
-        $validated = $request->validate([
-            'username' => ['required', 'string', 'exists:users,username'],
-            'role' => ['required', Rule::in(Group::ROLES)],
-        ], [
-            'username.exists' => 'Username tidak ditemukan di sistem.',
-        ]);
+        $validated = $request->validated();
+        $role = GroupRole::from($validated['role']);
 
         $member = User::where('username', $validated['username'])->firstOrFail();
 
-        if ($group->hasMember($member)) {
+        if ($member->isMemberOf($group)) {
             return back()
                 ->withErrors(['username' => "User @{$member->username} sudah terdaftar di grup ini."])
                 ->withInput();
         }
 
         $group->users()->attach($member->id, [
-            'role' => $validated['role'],
+            'role' => $role->value,
         ]);
 
-        return back()->with('success', "User @{$member->username} berhasil ditambahkan sebagai {$validated['role']}.");
+        return back()->with('success', "User @{$member->username} berhasil ditambahkan sebagai {$role->label()}.");
     }
 
     /**
      * Update a member's role inside the group.
      */
-    public function update(Request $request, Group $group, User $user): RedirectResponse
+    public function update(UpdateGroupMemberRequest $request, Group $group, User $user): RedirectResponse
     {
-        $this->authorize('manageMembers', $group);
-        abort_unless($group->hasMember($user), 404);
+        $validated = $request->validated();
+        $role = GroupRole::from($validated['role']);
 
-        $validated = $request->validate([
-            'role' => ['required', Rule::in(Group::ROLES)],
-        ]);
-
-        $isCurrentlyAdmin = $group->userHasRole($user, Group::ROLE_ADMIN);
-        $isDemoting = $validated['role'] !== Group::ROLE_ADMIN;
+        $isCurrentlyAdmin = $user->hasGroupRole($group, GroupRole::Admin);
+        $isDemoting = $role !== GroupRole::Admin;
 
         if ($isCurrentlyAdmin && $isDemoting && $this->isLastGroupAdmin($group)) {
             return back()->with('error', 'Grup harus memiliki minimal satu admin.');
         }
 
         $group->users()->updateExistingPivot($user->id, [
-            'role' => $validated['role'],
+            'role' => $role->value,
         ]);
 
-        return back()->with('success', "Role @{$user->username} diperbarui menjadi {$validated['role']}.");
+        return back()->with('success', "Role @{$user->username} diperbarui menjadi {$role->label()}.");
     }
 
     /**
@@ -71,9 +62,8 @@ class GroupMemberController extends Controller
     public function destroy(Group $group, User $user): RedirectResponse
     {
         $this->authorize('manageMembers', $group);
-        abort_unless($group->hasMember($user), 404);
 
-        if ($group->userHasRole($user, Group::ROLE_ADMIN) && $this->isLastGroupAdmin($group)) {
+        if ($user->hasGroupRole($group, GroupRole::Admin) && $this->isLastGroupAdmin($group)) {
             return back()->with('error', 'Tidak dapat mengeluarkan admin terakhir dari grup.');
         }
 
@@ -85,7 +75,7 @@ class GroupMemberController extends Controller
     private function isLastGroupAdmin(Group $group): bool
     {
         return $group->users()
-            ->wherePivot('role', Group::ROLE_ADMIN)
+            ->wherePivot('role', GroupRole::Admin->value)
             ->count() <= 1;
     }
 }

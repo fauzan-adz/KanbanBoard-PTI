@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Card;
+use App\Enums\CardStatus;
+use App\Enums\GroupRole;
+use App\Http\Requests\StoreGroupRequest;
+use App\Http\Requests\UpdateGroupRequest;
 use App\Models\Group;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -29,8 +32,8 @@ class GroupController extends Controller
             ->withCount([
                 'users',
                 'boardLists',
-                'cards as approved_cards_count' => fn ($q) => $q->where('status', Card::STATUS_APPROVED),
-                'cards as pending_cards_count' => fn ($q) => $q->where('status', Card::STATUS_PENDING),
+                'cards as approved_cards_count' => fn ($q) => $q->where('status', CardStatus::Approved->value),
+                'cards as pending_cards_count' => fn ($q) => $q->where('status', CardStatus::Pending->value),
             ])
             ->latest()
             ->get();
@@ -41,14 +44,9 @@ class GroupController extends Controller
     /**
      * Store a newly created closed group.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(StoreGroupRequest $request): RedirectResponse
     {
-        $this->authorize('create', Group::class);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
-        ]);
+        $validated = $request->validated();
 
         $group = DB::transaction(function () use ($request, $validated): Group {
             $group = Group::create([
@@ -59,7 +57,7 @@ class GroupController extends Controller
 
             // Assign creator as initial group admin
             $group->users()->attach($request->user()->id, [
-                'role' => Group::ROLE_ADMIN,
+                'role' => GroupRole::Admin->value,
             ]);
 
             return $group;
@@ -104,16 +102,9 @@ class GroupController extends Controller
     /**
      * Update group details.
      */
-    public function update(Request $request, Group $group): RedirectResponse
+    public function update(UpdateGroupRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('update', $group);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:1000'],
-        ]);
-
-        $group->update($validated);
+        $group->update($request->validated());
 
         return back()->with('success', 'Informasi grup berhasil diperbarui.');
     }

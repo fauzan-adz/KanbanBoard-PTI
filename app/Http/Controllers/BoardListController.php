@@ -2,23 +2,20 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBoardListRequest;
+use App\Http\Requests\UpdateBoardListRequest;
 use App\Models\BoardList;
 use App\Models\Group;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 class BoardListController extends Controller
 {
     /**
      * Store a new board list (column) in the group.
      */
-    public function store(Request $request, Group $group): RedirectResponse
+    public function store(StoreBoardListRequest $request, Group $group): RedirectResponse
     {
-        $this->authorize('manageLists', $group);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-        ]);
+        $validated = $request->validated();
 
         $nextPosition = ($group->boardLists()->max('position') ?? -1) + 1;
 
@@ -33,15 +30,9 @@ class BoardListController extends Controller
     /**
      * Update a board list's name or position.
      */
-    public function update(Request $request, Group $group, BoardList $boardList): RedirectResponse
+    public function update(UpdateBoardListRequest $request, Group $group, BoardList $boardList): RedirectResponse
     {
-        $this->authorize('manageLists', $group);
-        abort_unless($boardList->group_id === $group->id, 404);
-
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'position' => ['nullable', 'integer', 'min:0'],
-        ]);
+        $validated = $request->validated();
 
         $boardList->update([
             'name' => $validated['name'],
@@ -57,7 +48,6 @@ class BoardListController extends Controller
     public function destroy(Group $group, BoardList $boardList): RedirectResponse
     {
         $this->authorize('manageLists', $group);
-        abort_unless($boardList->group_id === $group->id, 404);
 
         if ($boardList->approvedCards()->exists()) {
             return back()->with('error', 'List masih memiliki card aktif. Pindahkan card terlebih dahulu sebelum menghapus list.');

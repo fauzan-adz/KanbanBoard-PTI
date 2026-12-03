@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', $group->name . ' - Kanban Board')
+@section('title', $group->name . ' - ' . config('app.name'))
 
 @push('styles')
 <style>
@@ -71,7 +71,7 @@
                 <div class="d-flex align-items-center gap-2">
                     <h1 class="h4 mb-0 fw-bold">{{ $group->name }}</h1>
                     <span class="badge bg-dark text-uppercase">
-                        {{ auth()->user()->isSuperAdmin() ? 'superadmin' : ($userGroupRole ?? 'member') }}
+                        {{ auth()->user()->isSuperAdmin() ? 'superadmin' : ($userGroupRole?->label() ?? 'member') }}
                     </span>
                 </div>
                 @if ($group->description)

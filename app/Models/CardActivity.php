@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CardAction;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,13 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class CardActivity extends Model
 {
     use HasFactory;
-
-    public const ACTION_CREATED = 'created';
-    public const ACTION_REQUESTED = 'requested';
-    public const ACTION_APPROVED = 'approved';
-    public const ACTION_REJECTED = 'rejected';
-    public const ACTION_MOVED = 'moved';
-    public const ACTION_UPDATED = 'updated';
 
     /**
      * The attributes that are mass assignable.
@@ -30,6 +24,18 @@ class CardActivity extends Model
         'action',
         'description',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'action' => CardAction::class,
+        ];
+    }
 
     /**
      * Card that this activity belongs to.

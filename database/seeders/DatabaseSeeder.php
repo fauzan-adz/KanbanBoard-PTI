@@ -2,33 +2,47 @@
 
 namespace Database\Seeders;
 
+use App\Enums\SystemRole;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::updateOrCreate(
+            ['email' => 'superadmin@example.com'],
+            [
+                'name' => 'Super Admin',
+                'username' => 'superadmin',
+                'password' => 'password',
+                'system_role' => SystemRole::SuperAdmin,
+            ],
+        );
 
-        User::factory()->create([
-            'name' => 'Super Admin',
-            'username' => 'superadmin',
-            'email' => 'superadmin@example.com',
-            'system_role' => User::ROLE_SUPERADMIN,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'moderator@example.com'],
+            [
+                'name' => 'Moderator',
+                'username' => 'moderatortest1',
+                'password' => 'password',
+                'system_role' => SystemRole::Moderator,
+            ],
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'username' => 'testuser',
-            'email' => 'test@example.com',
-            'system_role' => User::ROLE_USER,
-        ]);
+        User::updateOrCreate(
+            ['email' => 'staff@example.com'],
+            [
+                'name' => 'Staff Operasional',
+                'username' => 'staff',
+                'password' => 'password',
+                'system_role' => SystemRole::User,
+            ],
+        );
+
+        $this->call(DemoBoardSeeder::class);
     }
 }

@@ -49,7 +49,7 @@ class GroupPolicy
      */
     public function update(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, Group::ROLE_ADMIN);
+        return $user->isGroupAdmin($group);
     }
 
     /**
@@ -65,7 +65,7 @@ class GroupPolicy
      */
     public function manageMembers(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, Group::ROLE_ADMIN);
+        return $user->isGroupAdmin($group);
     }
 
     /**
@@ -73,7 +73,7 @@ class GroupPolicy
      */
     public function manageCategories(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, Group::ROLE_ADMIN);
+        return $user->isGroupAdmin($group);
     }
 
     /**
@@ -81,7 +81,7 @@ class GroupPolicy
      */
     public function manageLists(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, Group::ROLE_ADMIN);
+        return $user->isGroupAdmin($group);
     }
 
     /**
@@ -89,10 +89,7 @@ class GroupPolicy
      */
     public function createCard(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, [
-            Group::ROLE_ADMIN,
-            Group::ROLE_MODERATOR,
-        ]);
+        return $user->canManageCardsIn($group);
     }
 
     /**
@@ -108,10 +105,7 @@ class GroupPolicy
      */
     public function approveCard(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, [
-            Group::ROLE_ADMIN,
-            Group::ROLE_MODERATOR,
-        ]);
+        return $user->canManageCardsIn($group);
     }
 
     /**
@@ -127,9 +121,6 @@ class GroupPolicy
      */
     public function deleteCard(User $user, Group $group): bool
     {
-        return $user->hasGroupRole($group, [
-            Group::ROLE_ADMIN,
-            Group::ROLE_MODERATOR,
-        ]);
+        return $user->canManageCardsIn($group);
     }
 }

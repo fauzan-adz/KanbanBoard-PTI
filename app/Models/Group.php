@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CardStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,16 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Group extends Model
 {
     use HasFactory;
-
-    public const ROLE_ADMIN = 'admin';
-    public const ROLE_MODERATOR = 'moderator';
-    public const ROLE_GENERIC_USER = 'generic_user';
-
-    public const ROLES = [
-        self::ROLE_ADMIN,
-        self::ROLE_MODERATOR,
-        self::ROLE_GENERIC_USER,
-    ];
 
     /**
      * The attributes that are mass assignable.
@@ -47,6 +38,7 @@ class Group extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'group_user')
+            ->using(GroupUser::class)
             ->withPivot('role')
             ->withTimestamps();
     }
@@ -81,33 +73,7 @@ class Group extends Model
     public function pendingCards(): HasMany
     {
         return $this->hasMany(Card::class)
-            ->where('status', Card::STATUS_PENDING)
+            ->where('status', CardStatus::Pending->value)
             ->latest();
-    }
-
-    /**
-     * Get the role of a given user inside this group.
-     */
-    public function getUserRole(User $user): ?string
-    {
-        return $user->groupRole($this);
-    }
-
-    /**
-     * Check whether the given user is a member of this group.
-     */
-    public function hasMember(User $user): bool
-    {
-        return $user->isMemberOf($this);
-    }
-
-    /**
-     * Check whether the given user holds any of the specified roles in this group.
-     *
-     * @param  string|array<int, string>  $roles
-     */
-    public function userHasRole(User $user, string|array $roles): bool
-    {
-        return $user->hasGroupRole($this, $roles);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Builder;
+use App\Enums\CardStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -12,16 +12,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Card extends Model
 {
     use HasFactory;
-
-    public const STATUS_PENDING = 'pending';
-    public const STATUS_APPROVED = 'approved';
-    public const STATUS_REJECTED = 'rejected';
-
-    public const STATUSES = [
-        self::STATUS_PENDING,
-        self::STATUS_APPROVED,
-        self::STATUS_REJECTED,
-    ];
 
     /**
      * The attributes that are mass assignable.
@@ -53,6 +43,7 @@ class Card extends Model
             'position' => 'integer',
             'due_date' => 'date',
             'approved_at' => 'datetime',
+            'status' => CardStatus::class,
         ];
     }
 
@@ -112,34 +103,18 @@ class Card extends Model
         return $this->hasOne(CardActivity::class)->latestOfMany('id');
     }
 
-    /**
-     * Scope query to pending request cards.
-     */
-    public function scopePending(Builder $query): Builder
-    {
-        return $query->where('status', self::STATUS_PENDING);
-    }
-
-    /**
-     * Scope query to approved board cards.
-     */
-    public function scopeApproved(Builder $query): Builder
-    {
-        return $query->where('status', self::STATUS_APPROVED);
-    }
-
     public function isPending(): bool
     {
-        return $this->status === self::STATUS_PENDING;
+        return $this->status === CardStatus::Pending;
     }
 
     public function isApproved(): bool
     {
-        return $this->status === self::STATUS_APPROVED;
+        return $this->status === CardStatus::Approved;
     }
 
     public function isRejected(): bool
     {
-        return $this->status === self::STATUS_REJECTED;
+        return $this->status === CardStatus::Rejected;
     }
 }
