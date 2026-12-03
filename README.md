@@ -4,8 +4,8 @@ Aplikasi Kanban operasional berbasis Laravel. Setiap grup kerja memiliki papan K
 
 ## Anggota Kelompok
 
-- **[Nama Anggota 1]** — `[NIM 1]`
-- **[Nama Anggota 2]** — `[NIM 2]`
+- **Sultan Fadhila Al-Haq** — `10124173`
+- **Muhammad Fauzan Adzima** — `10124194`
 
 ## Stack
 
@@ -60,7 +60,7 @@ Buka <http://127.0.0.1:8000>.
 
 Seeder juga membuat grup **Operasional Toko Pusat** berisi kategori, kolom, card, dan satu request card yang menunggu approval.
 
-## Quick Start (SQLite, tanpa MySQL)
+## Quick Start (SQLite)
 
 ```bash
 composer install
@@ -181,7 +181,7 @@ Mail memakai `MAIL_MAILER=log`; link reset password akan muncul di `storage/logs
 php artisan test
 ```
 
-Test memakai SQLite in-memory (lihat `phpunit.xml`) sehingga tidak menyentuh database lokal. Cakupan saat ini:
+Test memakai SQLite in-memory sehingga tidak menyentuh database lokal. Cakupan saat ini:
 
 - autentikasi & redirect guest,
 - pembuatan grup dan pembatasan role,
@@ -189,18 +189,6 @@ Test memakai SQLite in-memory (lihat `phpunit.xml`) sehingga tidak menyentuh dat
 - alur request → approve card,
 - perpindahan card + activity log,
 - scoped binding antar-grup.
-
-## Perintah Berguna
-
-```bash
-php artisan migrate:fresh --seed   # reset database + data demo
-php artisan route:list             # daftar route
-php artisan optimize:clear         # bersihkan cache config/route/view
-./vendor/bin/pint                  # format kode PHP
-composer run dev                   # jalankan server, queue, pail, dan Vite sekaligus
-npm run dev                        # Vite hot reload
-npm run build                      # build asset produksi
-```
 
 ## Troubleshooting
 
