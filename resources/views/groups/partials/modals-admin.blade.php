@@ -4,9 +4,9 @@
     <div class="modal-dialog">
         <form action="{{ route('groups.lists.store', $group) }}" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="createListModalLabel">Tambah Board List</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <label for="createListName" class="form-label fw-semibold">Nama Kolom / List</label>
@@ -25,9 +25,9 @@
         <form id="editListForm" method="POST" class="modal-content">
             @csrf
             @method('PATCH')
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="editListModalLabel">Ubah Nama Board List</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <label for="editListName" class="form-label fw-semibold">Nama Kolom / List</label>
@@ -47,9 +47,9 @@
 <div class="modal fade" id="manageCategoriesModal" tabindex="-1" aria-labelledby="manageCategoriesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="manageCategoriesModalLabel">Kelola Kategori Grup</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form action="{{ route('groups.categories.store', $group) }}" method="POST" class="row g-2 align-items-end mb-4 pb-3 border-bottom">
@@ -105,9 +105,9 @@
 <div class="modal fade" id="manageMembersModal" tabindex="-1" aria-labelledby="manageMembersModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="manageMembersModalLabel">Kelola Anggota Grup</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <form action="{{ route('groups.members.store', $group) }}" method="POST" class="row g-2 align-items-end mb-4 pb-3 border-bottom">

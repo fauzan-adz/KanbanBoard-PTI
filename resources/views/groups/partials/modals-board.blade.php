@@ -4,9 +4,9 @@
     <div class="modal-dialog">
         <form action="{{ route('groups.cards.store', $group) }}" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="createCardModalLabel">Buat Card Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -111,9 +111,9 @@
 <div class="modal fade" id="cardDetailModal" tabindex="-1" aria-labelledby="detailCardTitle" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="detailCardTitle">Detail Card</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div id="detailCardMeta" class="d-flex flex-wrap gap-2 mb-3"></div>

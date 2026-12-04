@@ -6,13 +6,13 @@
 <div class="container-fluid px-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <div>
-            <h1 class="h3 mb-1 fw-bold">Dashboard Grup Kerja</h1>
+            <h1 class="h3 mb-1 fw-bold text-primary">Dashboard Grup Kerja</h1>
             <p class="text-muted mb-0">Pilih grup operasional untuk membuka papan Kanban tertutup.</p>
         </div>
 
         @can('create', \App\Models\Group::class)
-            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createGroupModal">
-                <i class="bi bi-plus-lg me-1"></i> Buat Grup Baru
+            <button type="button" class="btn btn-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#createGroupModal">
+                <i class="bi bi-plus-lg text-warning me-1"></i> Buat Grup Baru
             </button>
         @endcan
     </div>
@@ -38,14 +38,14 @@
                     $isSuperAdmin = auth()->user()->isSuperAdmin();
                     $groupRole = $isSuperAdmin ? null : auth()->user()->groupRole($group);
                     $roleLabel = $isSuperAdmin ? 'superadmin' : ($groupRole?->label() ?? 'member');
-                    $roleBadgeClass = $isSuperAdmin ? 'bg-danger' : ($groupRole?->badgeClass() ?? 'bg-secondary');
+                    $roleBadgeClass = $isSuperAdmin ? 'bg-warning text-dark' : ($groupRole?->badgeClass() ?? 'bg-secondary');
                 @endphp
 
                 <div class="col-12 col-md-6 col-xl-4">
-                    <div class="card h-100 border-0 shadow-sm">
+                    <div class="card h-100 bg-white border-0 border-top border-4 border-primary shadow-sm">
                         <div class="card-body d-flex flex-column">
                             <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                                <h5 class="card-title fw-bold mb-0">{{ $group->name }}</h5>
+                                <h5 class="card-title fw-bold text-primary mb-0">{{ $group->name }}</h5>
                                 <span class="badge {{ $roleBadgeClass }} text-uppercase">{{ $roleLabel }}</span>
                             </div>
 
@@ -54,13 +54,13 @@
                             </p>
 
                             <div class="d-flex flex-wrap gap-2 mb-3">
-                                <span class="badge rounded-pill text-bg-light border">
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
                                     <i class="bi bi-people me-1"></i> {{ $group->users_count }} Anggota
                                 </span>
-                                <span class="badge rounded-pill text-bg-light border">
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
                                     <i class="bi bi-layout-three-columns me-1"></i> {{ $group->board_lists_count }} List
                                 </span>
-                                <span class="badge rounded-pill text-bg-light border">
+                                <span class="badge rounded-pill bg-primary-subtle text-primary border border-primary-subtle">
                                     <i class="bi bi-card-checklist me-1"></i> {{ $group->approved_cards_count }} Card
                                 </span>
                                 @if ($group->pending_cards_count > 0)
@@ -72,13 +72,13 @@
 
                             <div class="d-flex justify-content-between align-items-center pt-2 border-top">
                                 <a href="{{ route('groups.show', $group) }}" class="btn btn-sm btn-primary">
-                                    <i class="bi bi-kanban me-1"></i> Buka Board
+                                    <i class="bi bi-kanban text-warning me-1"></i> Buka Board
                                 </a>
 
                                 <div class="d-flex gap-1">
                                     @can('update', $group)
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-secondary"
+                                                class="btn btn-sm btn-outline-primary"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editGroupModal"
                                                 data-action="{{ route('groups.update', $group) }}"
@@ -113,9 +113,9 @@
     <div class="modal-dialog">
         <form action="{{ route('groups.store') }}" method="POST" class="modal-content">
             @csrf
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="createGroupModalLabel">Buat Grup Operasional Baru</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -141,9 +141,9 @@
         <form id="editGroupForm" method="POST" class="modal-content">
             @csrf
             @method('PATCH')
-            <div class="modal-header">
+            <div class="modal-header bg-primary text-white border-bottom border-3 border-warning">
                 <h5 class="modal-title fw-bold" id="editGroupModalLabel">Edit Informasi Grup</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">

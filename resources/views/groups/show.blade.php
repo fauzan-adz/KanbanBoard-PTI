@@ -16,7 +16,9 @@
     .kanban-column {
         min-width: 310px;
         max-width: 310px;
-        background-color: #eef1f5;
+        background-color: #ffffff;
+        border: 1px solid #cfe2ff;
+        border-top: 4px solid #0d6efd;
         border-radius: 0.75rem;
         display: flex;
         flex-direction: column;
@@ -26,17 +28,20 @@
     .kanban-list-cards {
         min-height: 60px;
         overflow-y: auto;
-        padding: 0 0.75rem 0.75rem;
+        padding: 0.75rem;
+        background-color: #f8f9fa;
+        border-bottom-left-radius: 0.75rem;
+        border-bottom-right-radius: 0.75rem;
     }
 
     .kanban-card {
         cursor: grab;
         transition: transform 0.12s ease, box-shadow 0.12s ease;
-        border-left: 4px solid #dee2e6;
+        border-left: 4px solid #0d6efd;
     }
 
     .kanban-card:hover {
-        box-shadow: 0 0.35rem 0.75rem rgba(0, 0, 0, 0.08) !important;
+        box-shadow: 0 0.35rem 0.75rem rgba(13, 110, 253, 0.12) !important;
     }
 
     .kanban-card:active {
@@ -44,8 +49,9 @@
     }
 
     .kanban-card-ghost {
-        opacity: 0.4;
-        background-color: #dbeafe;
+        opacity: 0.55;
+        background-color: #fff3cd;
+        border: 1px dashed #ffc107 !important;
     }
 
     .kanban-card-drag {
@@ -62,54 +68,56 @@
 @section('content')
 <div class="container-fluid px-4">
     {{-- Header Board & Action Toolbar --}}
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-        <div class="d-flex align-items-center gap-3">
-            <a href="{{ route('groups.index') }}" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left"></i>
-            </a>
-            <div>
-                <div class="d-flex align-items-center gap-2">
-                    <h1 class="h4 mb-0 fw-bold">{{ $group->name }}</h1>
-                    <span class="badge bg-dark text-uppercase">
-                        {{ auth()->user()->isSuperAdmin() ? 'superadmin' : ($userGroupRole?->label() ?? 'member') }}
-                    </span>
+    <div class="card bg-white border-0 border-start border-4 border-primary shadow-sm mb-4">
+        <div class="card-body py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <a href="{{ route('groups.index') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <h1 class="h4 mb-0 fw-bold text-primary">{{ $group->name }}</h1>
+                        <span class="badge {{ auth()->user()->isSuperAdmin() ? 'bg-warning text-dark' : 'bg-primary' }} text-uppercase">
+                            {{ auth()->user()->isSuperAdmin() ? 'superadmin' : ($userGroupRole?->label() ?? 'member') }}
+                        </span>
+                    </div>
+                    @if ($group->description)
+                        <p class="text-muted small mb-0">{{ $group->description }}</p>
+                    @endif
                 </div>
-                @if ($group->description)
-                    <p class="text-muted small mb-0">{{ $group->description }}</p>
-                @endif
             </div>
-        </div>
 
-        <div class="d-flex flex-wrap gap-2">
-            @can('createCard', $group)
-                <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCardModal">
-                    <i class="bi bi-plus-circle me-1"></i> Buat Card
-                </button>
-            @endcan
+            <div class="d-flex flex-wrap gap-2">
+                @can('createCard', $group)
+                    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCardModal">
+                        <i class="bi bi-plus-circle text-warning me-1"></i> Buat Card
+                    </button>
+                @endcan
 
-            @can('requestCard', $group)
-                <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#requestCardModal">
-                    <i class="bi bi-send-plus me-1"></i> Ajukan Request Card
-                </button>
-            @endcan
+                @can('requestCard', $group)
+                    <button type="button" class="btn btn-warning btn-sm fw-semibold text-dark" data-bs-toggle="modal" data-bs-target="#requestCardModal">
+                        <i class="bi bi-send-plus me-1"></i> Ajukan Request Card
+                    </button>
+                @endcan
 
-            @can('manageLists', $group)
-                <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createListModal">
-                    <i class="bi bi-layout-three-columns me-1"></i> Tambah List
-                </button>
-            @endcan
+                @can('manageLists', $group)
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createListModal">
+                        <i class="bi bi-layout-three-columns me-1"></i> Tambah List
+                    </button>
+                @endcan
 
-            @can('manageCategories', $group)
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#manageCategoriesModal">
-                    <i class="bi bi-tags me-1"></i> Kategori ({{ $group->categories->count() }})
-                </button>
-            @endcan
+                @can('manageCategories', $group)
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#manageCategoriesModal">
+                        <i class="bi bi-tags me-1"></i> Kategori ({{ $group->categories->count() }})
+                    </button>
+                @endcan
 
-            @can('manageMembers', $group)
-                <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="modal" data-bs-target="#manageMembersModal">
-                    <i class="bi bi-people me-1"></i> Anggota ({{ $group->users->count() }})
-                </button>
-            @endcan
+                @can('manageMembers', $group)
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#manageMembersModal">
+                        <i class="bi bi-people me-1"></i> Anggota ({{ $group->users->count() }})
+                    </button>
+                @endcan
+            </div>
         </div>
     </div>
 
@@ -217,10 +225,10 @@
         <div class="kanban-board-wrapper" id="kanban-board" data-group-id="{{ $group->id }}">
             @foreach ($group->boardLists as $list)
                 <div class="kanban-column shadow-sm">
-                    <div class="p-3 d-flex justify-content-between align-items-center">
+                    <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center rounded-top">
                         <div class="d-flex align-items-center gap-2 overflow-hidden">
-                            <h6 class="fw-bold mb-0 text-truncate">{{ $list->name }}</h6>
-                            <span class="badge rounded-pill text-bg-secondary js-list-count">{{ $list->approvedCards->count() }}</span>
+                            <h6 class="fw-bold text-primary mb-0 text-truncate">{{ $list->name }}</h6>
+                            <span class="badge rounded-pill text-bg-primary js-list-count">{{ $list->approvedCards->count() }}</span>
                         </div>
 
                         @can('manageLists', $group)

@@ -1,13 +1,13 @@
 @extends('layouts.app')
 
-@section('title', 'Reset Kata Sandi - ' . config('app.name'))
+@section('title', 'Reset Kata Sandi - KanbanUs')
 
 @section('content')
 <div class="container">
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
-            <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-semibold py-3">Reset Kata Sandi</div>
+            <div class="card bg-white border-0 shadow-sm overflow-hidden">
+                <div class="card-header bg-primary text-white border-bottom border-3 border-warning fw-semibold py-3">Reset Kata Sandi</div>
 
                 <div class="card-body p-4">
                     @if (session('status'))
